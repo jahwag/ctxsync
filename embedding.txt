@@ -4997,6 +4997,17 @@ def submodule():
     pass
 
 
+def _local_config_path(local_path):
+    """Returns the project's config.local.json path, preferring .ctxsync but
+    falling back to a legacy .claudesync directory from before the rename."""
+    config_path = os.path.join(local_path, ".ctxsync", "config.local.json")
+    if not os.path.exists(config_path):
+        legacy_path = os.path.join(local_path, ".claudesync", "config.local.json")
+        if os.path.exists(legacy_path):
+            return legacy_path
+    return config_path
+
+
 @submodule.command()
 @click.pass_obj
 @handle_errors
@@ -5056,11 +5067,7 @@ def create(config):
     )
 
     # Load existing local config (the project may still use a legacy .claudesync dir)
-    local_config_path = os.path.join(local_path, ".ctxsync", "config.local.json")
-    if not os.path.exists(local_config_path):
-        legacy_path = os.path.join(local_path, ".claudesync", "config.local.json")
-        if os.path.exists(legacy_path):
-            local_config_path = legacy_path
+    local_config_path = _local_config_path(local_path)
     with open(local_config_path, "r") as f:
         local_config = json.load(f)
 
