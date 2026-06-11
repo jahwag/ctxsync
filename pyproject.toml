@@ -1,6 +1,6 @@
 [project]
 name = "ctxsync"
-version = "0.8.0"
+version = "0.8.1"
 authors = [
     {name = "Jahziah Wagner", email = "540380+jahwag@users.noreply.github.com"},
 ]
