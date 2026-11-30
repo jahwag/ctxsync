@@ -217,13 +217,18 @@ def get_local_files(config, local_path, category=None, include_submodules=False)
                 d for d in dirs if os.path.join(rel_root, d) not in submodule_paths
             ]
 
+        # Match directories with a trailing slash, as git does, so that
+        # directory-only patterns such as "!foo/bar/" apply to them
         dirs[:] = [
             d
             for d in dirs
             if d not in exclude_dirs
-            and not (gitignore and gitignore.match_file(os.path.join(rel_root, d)))
             and not (
-                claudeignore and claudeignore.match_file(os.path.join(rel_root, d))
+                gitignore and gitignore.match_file(os.path.join(rel_root, d) + "/")
+            )
+            and not (
+                claudeignore
+                and claudeignore.match_file(os.path.join(rel_root, d) + "/")
             )
         ]
 
