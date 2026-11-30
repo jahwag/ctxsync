@@ -118,11 +118,6 @@ def should_process_file(
     Returns:
         bool: True if the file should be processed, False otherwise.
     """
-    # Check file size
-    max_file_size = config_manager.get("max_file_size", 32 * 1024)
-    if os.path.getsize(file_path) > max_file_size:
-        return False
-
     # Skip temporary editor files
     if filename.endswith("~"):
         return False
@@ -135,6 +130,12 @@ def should_process_file(
 
     # Use .claudeignore rules if available
     if claudeignore and claudeignore.match_file(rel_path):
+        return False
+
+    # Check file size (after the ignore rules, so ignored entries such as
+    # broken symlinks are never stat'ed)
+    max_file_size = config_manager.get("max_file_size", 32 * 1024)
+    if os.path.getsize(file_path) > max_file_size:
         return False
 
     # Check if it's a text file
